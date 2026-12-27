@@ -82,3 +82,4 @@ python -B -m unittest -v
 ```
 
 测试在临时目录执行，使用模拟执行器与本机 HTTP 服务，不需要模型额度。编排策略见 [GUIDE.md](GUIDE.md)，执行契约见 [WORKER_GUIDE.md](WORKER_GUIDE.md)。历史验证记录与旧版配置见 [HISTORY.md](HISTORY.md)，其中的版本、费用和权限只代表当时环境。
+

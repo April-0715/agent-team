@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent Team · 实例控制台</title>
+  <link rel="stylesheet" href="/console.css">
+  <script defer src="/vendor/marked.min.js"></script>
+  <script defer src="/vendor/purify.min.js"></script>
+  <script defer src="/console.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="currentColor"/>
+      <path d="m7 22 11 6 11-6M7 17l11 6 11-6" stroke="#cdcaff" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+      <path d="m6 12 12-6.4L30 12l-12 6.5Z" fill="#fff"/>
+    </svg>Agent Team</div>
+    <span class="section">实例控制台</span>
+    <div class="spacer"></div>
+    <span id="connection" role="status">正在连接</span>
+    <button class="primary" id="new"><i data-icon="plus"></i>新建任务</button>
+  </header>
+  <main>
+    <aside id="rail">
+      <div class="railTitle"><h2>会话</h2><span id="total">0</span><div class="spacer"></div>
+        <button id="refresh" class="iconBtn" title="刷新会话" aria-label="刷新会话"><i data-icon="refresh"></i></button>
+      </div>
+      <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="搜索主实例、子实例或编号" aria-label="搜索会话"><kbd>/</kbd></label>
+      <div class="scope">
+        <select id="groupFilter" aria-label="按主实例筛选"><option value="">全部主实例</option></select>
+        <button id="archiveView" aria-pressed="false"><i data-icon="archive"></i>归档 <span id="archiveCount">0</span></button>
+      </div>
+      <nav aria-label="按状态筛选">
+        <button data-filter="all" aria-pressed="true">全部</button>
+        <button data-filter="running">进行中 <span id="running">0</span></button>
+        <button data-filter="error">异常 <span id="errors">0</span></button>
+      </nav>
+      <div id="list"></div>
+      <div class="railFoot"><i data-icon="wallet"></i>已记录费用 <strong id="cost">—</strong><span title="仅合计上报过费用的任务，订阅用量不计入" tabindex="0"><i data-icon="info"></i></span></div>
+    </aside>
+    <section id="empty" hidden>
+      <svg viewBox="0 0 260 112" width="236" aria-hidden="true">
+        <g fill="none" stroke="#b3b3e8" stroke-width="1.6" stroke-dasharray="4 4">
+          <path d="M30 28H60Q75 28 75 42T90 56H178Q193 56 193 72T208 88H229"/>
+          <path d="M45 84H64Q75 84 75 70T90 56H178Q193 56 193 40T208 24H214"/>
+        </g>
+        <g fill="#dcdcff" stroke="#a6a5ec"><circle cx="30" cy="28" r="7"/><circle cx="229" cy="88" r="7"/>
+          <rect x="37" y="76" width="16" height="16" rx="5"/><rect x="207" y="16" width="16" height="16" rx="5"/></g>
+        <rect x="91" y="17" width="78" height="78" rx="24" fill="#efefff"/>
+        <rect x="99" y="25" width="62" height="62" rx="18" fill="#5855d6"/>
+        <path d="m110 47 20-10 20 10-20 11Z" fill="white"/><path d="m111 56 19 10 19-10m-38 9 19 10 19-10" stroke="#dad8ff" stroke-width="3" fill="none"/>
+      </svg>
+      <h1>开始一次协作</h1><p>把任务交给 Claude Code 或 Codex，在这里跟进执行过程。</p>
+      <button id="start" class="primary"><i data-icon="plus"></i>新建任务</button>
+    </section>
+    <section id="pane" hidden>
+      <div id="bar">
+        <button id="back" class="iconBtn" aria-label="返回会话列表"><i data-icon="back"></i></button>
+        <div class="heading"><div><h1 id="title"></h1><span id="state"></span></div>
+          <div id="sub"></div></div>
+        <button class="iconBtn" id="pin" title="置顶会话" aria-label="置顶会话"><i data-icon="pin"></i></button>
+        <button class="iconBtn" id="manage" title="重命名与归档" aria-label="整理会话"><i data-icon="edit"></i></button>
+        <button class="iconBtn" id="inspect" title="会话详情" aria-label="会话详情"><i data-icon="panel"></i></button>
+      </div>
+      <div id="scroll" tabindex="0" aria-label="对话记录">
+        <div class="column">
+          <button id="older" hidden>加载更早的记录</button>
+          <div id="events"></div>
+          <div id="pending" hidden></div>
+          <button id="bottom" aria-label="回到最新消息" hidden><i data-icon="down"></i></button>
+        </div>
+      </div>
+      <footer>
+        <div class="column">
+          <div id="composer">
+            <textarea id="message" aria-label="续聊消息" rows="2" maxlength="24000" placeholder="发送消息，继续这个任务…" disabled></textarea>
+            <div class="actions"><span id="mode"></span><div class="spacer"></div>
+              <small>Enter 发送 · Shift + Enter 换行</small>
+              <button class="primary" id="send" disabled>发送<i data-icon="send"></i></button>
+            </div>
+          </div>
+          <div id="readonly" hidden></div>
+        </div>
+      </footer>
+    </section>
+    <button id="shade" aria-label="关闭会话详情" hidden></button>
+    <aside id="details" hidden>
+      <div class="detailTitle"><h2>会话详情</h2><button class="iconBtn" id="close" aria-label="关闭详情"><i data-icon="close"></i></button></div>
+      <div id="facts"></div>
+    </aside>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <form id="form">
+      <div class="detailTitle"><h2 id="dialogTitle">新建任务</h2><button class="iconBtn" id="cancel" type="button" aria-label="取消"><i data-icon="close"></i></button></div>
+      <fieldset><legend>执行器</legend>
+        <div class="choices">
+          <label><input type="radio" name="worker" value="cc" checked><span><i data-icon="cc"></i>Claude Code</span></label>
+          <label><input type="radio" name="worker" value="codex"><span><i data-icon="codex"></i>Codex</span></label>
+        </div>
+      </fieldset>
+      <p class="directHint">从控制台新建的是独立会话。主实例派发的任务会自动归到它名下。</p>
+      <label>会话名称 <small>留空时从任务首句提取</small><input id="name" maxlength="80" placeholder="例如，登录模块 · 接口审查"></label>
+      <label>任务描述<textarea id="task" rows="5" required maxlength="24000" placeholder="说明目标、输入路径、可修改范围和验收方式…" autofocus></textarea></label>
+      <label>权限模式<select id="permission"></select></label>
+      <p id="hint"></p>
+      <label class="check"><input type="checkbox" checked id="feedback">在回复末尾附加协作反馈</label>
+      <div id="formError" role="alert"></div>
+      <div class="buttons"><button type="button" id="dismiss">取消</button><button class="primary" id="submit">派发任务<i data-icon="send"></i></button></div>
+    </form>
+  </dialog>
+  <dialog id="organizer" aria-labelledby="editTitle">
+    <form id="editForm">
+      <div class="detailTitle"><h2 id="editTitle">整理会话</h2><button type="button" id="editClose" class="iconBtn" aria-label="关闭"><i data-icon="close"></i></button></div>
+      <label>会话名称 <small>清空可恢复原名</small><input id="editName" maxlength="80"></label>
+      <p class="directHint" id="editOwner"></p>
+      <label>收纳位置<select id="editShelf">
+        <option value="recent">最近会话</option><option value="pinned">置顶常用</option><option value="archived">归档</option>
+      </select></label>
+      <p id="editHint">归档保留历史和工作目录。下次续聊时自动回到最近会话。</p>
+      <div id="editError" role="alert"></div>
+      <div class="buttons"><button type="button" id="editCancel">取消</button><button class="primary" id="editSave">保存</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
