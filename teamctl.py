@@ -36,7 +36,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-HOME = Path(os.environ.get("TEAMCTL_HOME") or Path(__file__).resolve().parent).resolve()
+FROZEN = bool(getattr(sys, "frozen", False))
+# 打包成 exe 后 __file__ 在 PyInstaller 临时解压目录里（退出即删），
+# 数据根目录要落在 exe 同级，否则 jobs/work 会随临时目录一起消失。
+APP_DIR = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
+HOME = Path(os.environ.get("TEAMCTL_HOME") or APP_DIR).resolve()
 JOBS = HOME / "jobs"
 WORK = HOME / "work"
 
@@ -757,8 +761,13 @@ def enqueue(
 def launch(job):
     # 提交后只有子进程可以推进状态，父进程绝不回写旧快照。
     try:
+        cmd = (
+            [sys.executable, "_run", job["id"]]
+            if FROZEN
+            else [sys.executable, str(Path(__file__).resolve()), "_run", job["id"]]
+        )
         subprocess.Popen(
-            [sys.executable, str(Path(__file__).resolve()), "_run", job["id"]],
+            cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,

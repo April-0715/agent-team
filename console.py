@@ -34,7 +34,8 @@ from urllib.parse import parse_qs, urlparse
 
 import teamctl
 
-BASE = Path(__file__).resolve().parent
+# 打包后静态资源在 PyInstaller 的 _MEIPASS 目录；源码运行则在本文件同级。
+BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 
 
 if hasattr(sys.stdout, "reconfigure"):

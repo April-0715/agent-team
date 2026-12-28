@@ -16,3 +16,6 @@ work/
 auth.json
 credentials.json
 .credentials.yaml
+build/
+dist/
+*.spec

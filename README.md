@@ -75,6 +75,20 @@ python teamctl.py agents
 - 更新前后端时一起替换。列表接口只返回摘要。事件接口支持 after 或 before 和版本游标。写请求需同源并带 `X-Team-Console: 1`，续聊同时提交当前会话 ID 和最新任务 ID。成功返回 202 与新任务 ID。
 - 进程被强制终止或系统断电可能留下未完成的任务记录。确认实际进程状态后再处理，不要直接重复派发。
 
+## 单文件打包
+
+源码运行之外，也可以用 PyInstaller 打成单个 exe（`main.py` 是统一入口：`agent-team console` 进控制台，其余子命令走 teamctl）。打包后数据目录 `jobs/`、`work/` 默认在 exe 同级，静态资源打进 exe，`TEAMCTL_HOME` 仍可覆盖数据目录。
+
+```powershell
+pip install pyinstaller
+pyinstaller --onefile --console --clean --noconfirm --name agent-team `
+  --workpath build --specpath build --distpath build/dist `
+  --add-data "console.html;." --add-data "console.css;." `
+  --add-data "console.js;." --add-data "vendor;vendor" main.py
+```
+
+`--add-data` 的相对路径按 `.spec` 所在目录解析；不指定 `--specpath` 时相对仓库根目录即可。不要把产物提交进仓库，发布件单独放版本目录并记录 SHA256。
+
 ## 验证与协作
 
 ```powershell
